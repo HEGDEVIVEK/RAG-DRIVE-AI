@@ -11,7 +11,7 @@ RAG fixes this by retrieving the most relevant chunks from our documents and pro
 <br>
 📥 What happens when a user uploads a file (Ingestion)<br>
 • Clerk authenticates the user<br>
-• React + TypeScript UI sends file + metadata to an Express.js backend api<br>
+• React + TypeScript UI sends file + metadata to an Fastapi backend api<br>
 • File is stored in Amazon S3 and metadata is stored in MongoDB Atlas<br>
 • Backend pushes a job to Amazon SQS (async ingestion trigger)<br>
 • Worker polls SQS → downloads file from S3 → extracts text → chunks via LangChain → generates embeddings (Gemini) → stores vectors in MongoDB Atlas Vector Search<br>
@@ -30,5 +30,6 @@ RAG fixes this by retrieving the most relevant chunks from our documents and pro
 • Cloud-first design with scalable storage + automated ingestion pipeline<br>
 <br>
 Below is the cloud architecture diagram I designed for this system
-<img width="1680" height="1125" alt="RAG-DRIVE-AI" src="https://github.com/user-attachments/assets/1514f013-c9c3-4976-8b17-59d27704d544" />
+<img width="1680" height="1126" alt="RAG-DRIVE-AI drawio" src="https://github.com/user-attachments/assets/5047070a-e45e-45d0-9a2c-3d3c85a6e2a3" />
+
 
