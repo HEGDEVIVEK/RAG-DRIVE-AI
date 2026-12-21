@@ -30,6 +30,7 @@ RAG fixes this by retrieving the most relevant chunks from our documents and pro
 • Cloud-first design with scalable storage + automated ingestion pipeline<br>
 <br>
 Below is the cloud architecture diagram I designed for this system
+
 <img width="1680" height="1126" alt="RAG-DRIVE-AI drawio" src="https://github.com/user-attachments/assets/5047070a-e45e-45d0-9a2c-3d3c85a6e2a3" />
 
 
