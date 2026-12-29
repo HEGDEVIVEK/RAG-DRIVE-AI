@@ -107,11 +107,6 @@ def run_worker():
 
             except Exception as e:
                 print(f"Error processing file {file_id}: {str(e)}")
-
-            finally:
-                sqs.close()
-                s3.close()
-                mongo_client.close()
                     
 
                 
@@ -120,7 +115,11 @@ def run_worker():
 if __name__ == "__main__":
     try:
         run_worker()
+
     except KeyboardInterrupt:
         print("\nWorker stopped.")
+        
     finally:
         sqs.close()
+        s3.close()
+        mongo_client.close()

@@ -99,13 +99,16 @@ def upload_file(
 
     response = mongo_db["files"].insert_one(file_document)
 
-    sqs.send_message(
+    sqs_response=sqs.send_message(
         QueueUrl=SQS_QUEUE_URL,
         MessageBody=json.dumps({
             "fileId" : str(response.inserted_id),
             "s3Key" : s3key
         })
     )
+
+    print("SQS Message ID:", sqs_response["MessageId"])
+    print("SQS HTTP Status:", sqs_response["ResponseMetadata"]["HTTPStatusCode"])
 
     return{
         "status" : "success",
