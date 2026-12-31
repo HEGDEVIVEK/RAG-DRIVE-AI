@@ -12,12 +12,15 @@ def retrieve_parent_chunk_db(parent_id, fileId, owner):
     })
 
 
-def retrieve_parent_chunks(chunks, fileId, owner ):
+def retrieve_parent_chunks(chunks, fileId, owner, threshold=0.45 ):
 
     matches = []
     retrieved_parent_ids = set()
-    pprint(chunks)
+ 
     for chunk in chunks:
+
+        if chunk["rerank_score"] < threshold:
+            continue
 
         metadata = chunk["metadata"]
         parent_id = metadata.get("parentId")
