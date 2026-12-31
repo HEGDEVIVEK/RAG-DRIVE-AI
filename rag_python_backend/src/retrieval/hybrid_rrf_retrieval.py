@@ -2,10 +2,10 @@ from src.retrieval.dense_retrieval import retrieve_dense_chunks
 from src.retrieval.bm25_retrieval import retrieve_bm25_chunks
 
 
-def retrieve_hybrid_chunks(question, fileId, owner, rrf_k=60):
+def retrieve_hybrid_chunks(question, fileId, owner, rrf_k, k, expanded_query=None):
 
-    dense_result = retrieve_dense_chunks(question, fileId, owner)
-    bm25_result = retrieve_bm25_chunks(question, fileId, owner)
+    dense_result = retrieve_dense_chunks(question, fileId, owner, k)
+    bm25_result = retrieve_bm25_chunks(expanded_query or question, fileId, owner, k)
 
 
     fused_results = {}

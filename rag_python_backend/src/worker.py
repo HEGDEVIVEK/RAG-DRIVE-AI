@@ -16,9 +16,6 @@ def run_worker():
     strategy = os.getenv("CHUNKING_STRATEGY", "recursive")
     create_chunks = get_chunker(strategy)
 
-    print("Selected strategy:", strategy)
-    print("Selected function:", create_chunks.__name__)
-
     print("Worker started, waiting for file...")
 
     while True:

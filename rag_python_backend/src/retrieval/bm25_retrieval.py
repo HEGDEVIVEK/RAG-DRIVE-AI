@@ -1,7 +1,7 @@
 from src.clients.mongodb import mongo_db
 
 
-def retrieve_bm25_chunks(question, fileId, owner, k=3):
+def retrieve_bm25_chunks(question, fileId, owner, k):
 
     pipeline = [
         {

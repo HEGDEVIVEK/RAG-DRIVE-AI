@@ -12,7 +12,7 @@ def retrieve_parent_chunk_db(parent_id, fileId, owner):
     })
 
 
-def retrieve_parent_chunks(chunks, fileId, owner, threshold=0.45 ):
+def retrieve_parent_chunks(chunks, fileId, owner, threshold ):
 
     matches = []
     retrieved_parent_ids = set()

@@ -3,7 +3,7 @@ from src.clients.openai import create_embedding_question
 from src.clients.mongodb import mongo_db
 
 
-def retrieve_dense_chunks(question, fileId, owner,  k=3, oversampling_factor=20):
+def retrieve_dense_chunks(question, fileId, owner, k, oversampling_factor=20):
     print("Retrieving relevant chunks...")
    
     query_embedding = create_embedding_question(question)
