@@ -1,4 +1,3 @@
-from requests_toolbelt.adapters import source
 import os
 import json
 from dotenv import load_dotenv
@@ -9,12 +8,10 @@ from fastapi import FastAPI, Depends, File, UploadFile, HTTPException
 from uuid import uuid4
 from datetime import datetime, timezone
 from pydantic import BaseModel, Field
-from bson import ObjectId
 
 from src.auth import get_current_user
-from src.mongodb import mongo_client, mongo_db
-from src.awsS3 import s3, S3_BUCKET_NAME
-from src.awsSQS import sqs, SQS_QUEUE_URL
+from src.clients.mongodb import mongo_client, mongo_db
+from src.clients.aws import s3, S3_BUCKET_NAME, sqs, SQS_QUEUE_URL
 
 from src.generation import generate_answer
 from src.fileVerification import file_verifiation

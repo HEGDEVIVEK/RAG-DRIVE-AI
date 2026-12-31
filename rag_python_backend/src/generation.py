@@ -1,19 +1,14 @@
 
 import json
 
-from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+
+from src.clients.openai import llm_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from src.retrieval import retrieve_relevant_chunks
+from src.retrieval.retrieval_pipeline import retrieve_relevant_chunks
 
-load_dotenv()
 
-llm_model = ChatOpenAI(
-    model="gpt-4.1-mini",
-    temperature=0,
-)
 
 prompt = ChatPromptTemplate.from_messages([
     (
@@ -52,13 +47,17 @@ def generate_answer(question, fileId, owner):
     answer = chain.invoke({"context": context, "question": question})
 
     # 4. Return the answer and metadata of all supplied chunks
+    sources = []
+
+    for chunk in chunks:
+
+        sources.append({
+            "metadata": chunk["metadata"],
+            "rrf_score": chunk["rrf_score"],
+            "rerank_score": chunk["rerank_score"]
+        })
+
     return {
         "answer": answer,
-        "sources": [
-            {
-                "metadata": chunk["metadata"],
-                "score": chunk["score"],
-            }
-            for chunk in chunks
-        ],
+        "sources": sources
     }

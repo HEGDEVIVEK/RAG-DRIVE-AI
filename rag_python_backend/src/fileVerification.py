@@ -1,7 +1,6 @@
 from bson import ObjectId
-from src.mongodb import mongo_db
+from src.clients.mongodb import mongo_db
 from fastapi import HTTPException
-
 
 
 def file_verifiation(fileId, owner):

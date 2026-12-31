@@ -8,7 +8,7 @@ text_splitter = RecursiveCharacterTextSplitter(
             )
 
 
-def create_chunks(extracted_sections, file_id, owner, filename, mimetype):
+def create_recursive_chunks(extracted_sections, file_id, owner, filename, mimetype):
     
             chunks = []
 

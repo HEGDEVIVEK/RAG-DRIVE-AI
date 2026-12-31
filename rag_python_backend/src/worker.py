@@ -1,17 +1,23 @@
 import json
+import os
 from bson import ObjectId
 
-from src.awsSQS import sqs, SQS_QUEUE_URL
-from src.awsS3 import s3, S3_BUCKET_NAME
-from src.mongodb import mongo_db, mongo_client
+from src.clients.aws import sqs, SQS_QUEUE_URL, s3, S3_BUCKET_NAME
+from src.clients.mongodb import mongo_db, mongo_client
 
 from src.textExtractor import extract_text
-from src.textSplitter import create_chunks
-from src.embeddings import create_embedding
+from src.chunking.factory import get_chunker
+from src.clients.openai import create_embedding_chunks
 
 
 
 def run_worker():
+
+    strategy = os.getenv("CHUNKING_STRATEGY", "recursive")
+    create_chunks = get_chunker(strategy)
+
+    print("Selected strategy:", strategy)
+    print("Selected function:", create_chunks.__name__)
 
     print("Worker started, waiting for file...")
 
@@ -69,23 +75,34 @@ def run_worker():
                     s3_response['Body'].close()
                     print(f"#4. Downloaded file from S3, File Content: {(len(file_content))} bytes")
 
-
+   
                 #5. Reading the file content and saving the data into extracted_pages list
                 extracted_sections = extract_text(file_content, filename)
                 print(f"#5. Extracted {len(extracted_sections)} sections")
-
+                
 
                 #6. Splitting the extracted content into smaller chunks
-                chunks = create_chunks(extracted_sections, file_id, owner, filename, mimetype)
-                print(f"#6. Created {len(chunks)} chunks")
+                if strategy == "parent_child":
+                    parents, chunks = create_chunks(extracted_sections, file_id, owner, filename, mimetype)
+                    print(f"#6. Created {len(parents)} parent chunks")
+                    print(f"#6. Created {len(chunks)} child chunks")            
+                else:
+                    chunks = create_chunks(extracted_sections, file_id, owner, filename, mimetype)
+                    print(f"#6. Created {len(chunks)} chunks")
+                if not chunks:
+                    raise ValueError("No valid chunks generated")
 
 
                 #7. Creatting Embeddings for each chunks
-                chunks = create_embedding(chunks)
+                chunks = create_embedding_chunks(chunks)
                 print(f"#7. Created embeddings for {len(chunks)} chunks")
 
 
                 #8. Inserting chunks into MongoDB
+                if strategy == "parent_child" and parents:
+                    parent_result = mongo_db["parent_chunks"].insert_many(parents)
+                    print(f"#8. Saved {len(parent_result.inserted_ids)} parent chunks")
+
                 result = mongo_db["vector_chunks"].insert_many(chunks)
                 print(f"#8. Saved {len(result.inserted_ids)} chunks")
 
@@ -118,7 +135,7 @@ if __name__ == "__main__":
 
     except KeyboardInterrupt:
         print("\nWorker stopped.")
-        
+
     finally:
         sqs.close()
         s3.close()
