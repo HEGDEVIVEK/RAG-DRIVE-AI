@@ -1,7 +1,9 @@
 from src.clients.mongodb import mongo_db
 
 
-def retrieve_bm25_chunks(question, fileId, owner, k):
+def retrieve_bm25_chunks(expanded_query, fileId, owner):
+
+    k = 3
 
     pipeline = [
         {
@@ -11,7 +13,7 @@ def retrieve_bm25_chunks(question, fileId, owner, k):
                     "must": [
                         {
                             "text": {
-                                "query": question,
+                                "query": expanded_query,
                                 "path": "text",
                                 "synonyms": "rag_synonyms",
                                 "matchCriteria": "any"
@@ -46,6 +48,4 @@ def retrieve_bm25_chunks(question, fileId, owner, k):
         }
     ]
 
-    return list(
-        mongo_db["vector_chunks"].aggregate(pipeline)
-    )
+    return list(mongo_db["vector_chunks"].aggregate(pipeline))

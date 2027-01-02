@@ -7,6 +7,8 @@ load_dotenv()
 embedding_model = OpenAIEmbeddings(
     model="text-embedding-3-small",
     dimensions=1536,
+    max_retries=3,
+    request_timeout=30
 )
 
 
@@ -14,21 +16,28 @@ embedding_model = OpenAIEmbeddings(
 llm_model = ChatOpenAI(
     model="gpt-4.1-mini",
     temperature=0,
+    max_retries=3,
+    timeout=30
 )
 
 
 
 def create_embedding_chunks(chunks):
 
+    if not chunks:
+        return []
+
+    texts = []
+
     for chunk in chunks:
+        texts.append(chunk["text"])
 
-        vectors = embedding_model.embed_documents(
-            [chunk["text"]]
-        )
+    vectors = embedding_model.embed_documents(texts)
 
-        chunk["embedding"] = vectors[0]
+    for index, chunk in enumerate(chunks):
+
+        chunk["embedding"] = vectors[index]
         chunk["embeddingModel"] = embedding_model.model
-
     return chunks
 
 

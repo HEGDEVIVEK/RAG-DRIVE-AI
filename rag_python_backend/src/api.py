@@ -7,7 +7,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Depends, File, UploadFile, HTTPException
 from uuid import uuid4
 from datetime import datetime, timezone
-from pydantic import BaseModel, Field
 
 from src.auth import get_current_user
 from src.clients.mongodb import mongo_client, mongo_db
@@ -15,6 +14,8 @@ from src.clients.aws import s3, S3_BUCKET_NAME, sqs, SQS_QUEUE_URL
 
 from src.generation import generate_answer
 from src.fileVerification import file_verifiation
+
+from src.schemas.chat_schema import ChatRequest
 
 
 load_dotenv()
@@ -39,13 +40,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
-
-
-
-
-class ChatRequest(BaseModel):
-    fileId: str = Field(min_length=1)
-    query: str = Field(min_length=1, max_length=5000)
 
 
 

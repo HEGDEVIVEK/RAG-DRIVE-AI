@@ -1,13 +1,12 @@
-
-from src.clients.openai import create_embedding_question
 from src.clients.mongodb import mongo_db
 
 
-def retrieve_dense_chunks(question, fileId, owner, k, oversampling_factor=20):
+def retrieve_dense_chunks(query_embedding, fileId, owner):
     print("Retrieving relevant chunks...")
-   
-    query_embedding = create_embedding_question(question)
 
+    k = 3
+    oversampling_factor=20
+   
     pipeline = [
         {
             "$vectorSearch": {
@@ -32,9 +31,7 @@ def retrieve_dense_chunks(question, fileId, owner, k, oversampling_factor=20):
         }
     ]
 
-    return list(
-    mongo_db["vector_chunks"].aggregate(pipeline)
-)
+    return list(mongo_db["vector_chunks"].aggregate(pipeline))
 
 
 

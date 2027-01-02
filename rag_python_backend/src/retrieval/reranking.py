@@ -1,7 +1,7 @@
 from src.clients.voyage import voyage_client
 
 
-def rerank_chunks(question, chunks):
+def rerank_chunks(rewritten_query, chunks):
 
     if not chunks:
         return []
@@ -13,7 +13,7 @@ def rerank_chunks(question, chunks):
 
     
     response = voyage_client.rerank(
-        query=question,
+        query=rewritten_query,
         documents=documents,
         model="rerank-3-lite"
     )
